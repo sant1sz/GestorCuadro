@@ -1,10 +1,6 @@
 package modelo;
 
-/**
- * Los tipos de acción que se pueden deshacer.
- * Cada Accion guardada en la pila del historial tiene uno de estos tipos,
- * y según el tipo Sistema sabe cómo deshacerla.
- */
+// Tipos de acción que se guardan en el historial para poder deshacerlas.
 public enum TipoAccion {
     REGISTRAR_TRABAJO,
     ELIMINAR_TRABAJO,

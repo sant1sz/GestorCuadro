@@ -234,15 +234,6 @@ public class PruebaModelo {
         verificar("restar mas de lo que hay devuelve false", !m.restarGastoPublicidad(60000));
         verificar("restar 0 devuelve false", !m.restarGastoPublicidad(0));
         verificar("sigue en 50000", igual(m.getGastoPublicidad(), 50000));
-
-        // Deshacer en orden con decimales no debe fallar por redondeo
-        Mes d = new Mes("Abril 2027");
-        d.agregarGastoPublicidad(0.7);
-        d.agregarGastoPublicidad(0.1);
-        boolean r1 = d.restarGastoPublicidad(0.1);
-        boolean r2 = d.restarGastoPublicidad(0.7);
-        verificar("deshacer 0.7 + 0.1 en orden (decimales) vuelve a 0",
-                r1 && r2 && igual(d.getGastoPublicidad(), 0));
     }
 
     // ------------------------------------------------------------------

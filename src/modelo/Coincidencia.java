@@ -1,13 +1,7 @@
 package modelo;
 
-/**
- * Un resultado de "buscar trabajo por nombre".
- * Guarda en qué mes se encontró, cuál trabajo es y en qué posición de la
- * lista de trabajos de ese mes estaba cuando se buscó.
- *
- * Sistema mete las coincidencias en una Cola en el orden en que las
- * encuentra, y Main las muestra numeradas en ese mismo orden.
- */
+// Un resultado de buscar trabajos por nombre: en qué mes está, cuál trabajo
+// es y en qué posición estaba cuando se buscó.
 public class Coincidencia {
 
     private Mes mes;
@@ -32,9 +26,7 @@ public class Coincidencia {
         return posicion;
     }
 
-    /**
-     * Línea corta para listar resultados, ej. "Marzo 2027 | #3 | Juan Perez".
-     */
+    // Ej. "Marzo 2027 | #3 | Juan Perez"
     @Override
     public String toString() {
         return mes.getNombre() + " | #" + trabajo.getId() + " | " + trabajo.getNombre();

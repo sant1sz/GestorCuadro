@@ -73,6 +73,20 @@ public class PruebaEstructuras {
         return s + "]";
     }
 
+    // Revisa que los enlaces estén bien en los dos sentidos: obtener(i) recorre
+    // desde la cabeza con "siguiente" y obtenerDesdeFinal recorre desde la cola
+    // con "anterior". Si los enlaces están bien, el elemento i desde el inicio
+    // es el mismo que el (tamanio - 1 - i) desde el final.
+    private static <T> boolean enlacesBien(ListaDoble<T> lista) {
+        int n = lista.tamanio();
+        for (int i = 0; i < n; i++) {
+            if (lista.obtener(i) != lista.obtenerDesdeFinal(n - 1 - i)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     // ------------------------------------------------------------------
     // LISTA SIMPLE
     // ------------------------------------------------------------------
@@ -158,7 +172,7 @@ public class PruebaEstructuras {
         // Lista vacía
         verificar("vacia: estaVacia() es true", l.estaVacia());
         verificar("vacia: tamanio() es 0", l.tamanio() == 0);
-        verificar("vacia: enlaces correctos", l.enlacesCorrectos());
+        verificar("vacia: enlaces correctos", enlacesBien(l));
         verificar("vacia: indiceDe devuelve -1", l.indiceDe(5) == -1);
         verificar("vacia: obtener(0) lanza excepcion", lanzaObtener(l, 0));
         verificar("vacia: obtenerDesdeFinal(0) lanza excepcion", lanzaObtenerDesdeFinal(l, 0));
@@ -168,11 +182,11 @@ public class PruebaEstructuras {
         // insertarEn(0) en vacía y eliminar el único
         l.insertarEn(0, 10);
         verificar("insertarEn(0) en vacia -> [10]", texto(l).equals("[10]"));
-        verificar("un elemento: enlaces correctos", l.enlacesCorrectos());
+        verificar("un elemento: enlaces correctos", enlacesBien(l));
         verificar("un elemento: obtenerDesdeFinal(0) es 10", l.obtenerDesdeFinal(0) == 10);
         verificar("eliminarEn(0) unico devuelve 10", l.eliminarEn(0) == 10);
         verificar("tras eliminar unico: vacia y enlaces correctos",
-                l.estaVacia() && l.enlacesCorrectos());
+                l.estaVacia() && enlacesBien(l));
 
         // insertarAlFinal
         l.insertarAlFinal(1);
@@ -180,22 +194,22 @@ public class PruebaEstructuras {
         l.insertarAlFinal(3);
         verificar("insertarAlFinal 1,2,3 -> [1, 2, 3]", texto(l).equals("[1, 2, 3]"));
         verificar("inverso -> [3, 2, 1]", textoInverso(l).equals("[3, 2, 1]"));
-        verificar("enlaces correctos", l.enlacesCorrectos());
+        verificar("enlaces correctos", enlacesBien(l));
 
         // insertarEn: cabeza, medio y final
         l.insertarEn(0, 0);
         verificar("insertarEn(0) cabeza -> [0, 1, 2, 3]", texto(l).equals("[0, 1, 2, 3]"));
         verificar("  inverso -> [3, 2, 1, 0]", textoInverso(l).equals("[3, 2, 1, 0]"));
-        verificar("  enlaces correctos", l.enlacesCorrectos());
+        verificar("  enlaces correctos", enlacesBien(l));
         l.insertarEn(2, 99);
         verificar("insertarEn(2) medio -> [0, 1, 99, 2, 3]", texto(l).equals("[0, 1, 99, 2, 3]"));
         verificar("  inverso -> [3, 2, 99, 1, 0]", textoInverso(l).equals("[3, 2, 99, 1, 0]"));
-        verificar("  enlaces correctos", l.enlacesCorrectos());
+        verificar("  enlaces correctos", enlacesBien(l));
         l.insertarEn(5, 4);
         verificar("insertarEn(tamanio) final -> [0, 1, 99, 2, 3, 4]",
                 texto(l).equals("[0, 1, 99, 2, 3, 4]"));
         verificar("  inverso -> [4, 3, 2, 99, 1, 0]", textoInverso(l).equals("[4, 3, 2, 99, 1, 0]"));
-        verificar("  enlaces correctos", l.enlacesCorrectos());
+        verificar("  enlaces correctos", enlacesBien(l));
         verificar("insertarEn(-1) lanza excepcion", lanzaInsertar(l, -1));
         verificar("insertarEn(tamanio+1) lanza excepcion", lanzaInsertar(l, 7));
 
@@ -213,23 +227,23 @@ public class PruebaEstructuras {
         verificar("eliminarEn(2) medio devuelve 99", l.eliminarEn(2) == 99);
         verificar("  queda [0, 1, 2, 3, 4]", texto(l).equals("[0, 1, 2, 3, 4]"));
         verificar("  inverso [4, 3, 2, 1, 0]", textoInverso(l).equals("[4, 3, 2, 1, 0]"));
-        verificar("  enlaces correctos", l.enlacesCorrectos());
+        verificar("  enlaces correctos", enlacesBien(l));
         verificar("eliminarEn(0) cabeza devuelve 0", l.eliminarEn(0) == 0);
         verificar("  queda [1, 2, 3, 4]", texto(l).equals("[1, 2, 3, 4]"));
         verificar("  inverso [4, 3, 2, 1]", textoInverso(l).equals("[4, 3, 2, 1]"));
-        verificar("  enlaces correctos", l.enlacesCorrectos());
+        verificar("  enlaces correctos", enlacesBien(l));
         verificar("eliminarEn(ultimo) devuelve 4", l.eliminarEn(3) == 4);
         verificar("  queda [1, 2, 3]", texto(l).equals("[1, 2, 3]"));
         verificar("  inverso [3, 2, 1]", textoInverso(l).equals("[3, 2, 1]"));
-        verificar("  enlaces correctos", l.enlacesCorrectos());
+        verificar("  enlaces correctos", enlacesBien(l));
         l.insertarAlFinal(5);
         verificar("insertarAlFinal tras borrar ultimo -> [1, 2, 3, 5] / inverso [5, 3, 2, 1]",
                 texto(l).equals("[1, 2, 3, 5]") && textoInverso(l).equals("[5, 3, 2, 1]"));
-        verificar("  enlaces correctos", l.enlacesCorrectos());
+        verificar("  enlaces correctos", enlacesBien(l));
         l.insertarEn(0, 7);
         l.eliminarEn(0);
         verificar("insertar y quitar en cabeza deja [1, 2, 3, 5] con enlaces bien",
-                texto(l).equals("[1, 2, 3, 5]") && l.enlacesCorrectos());
+                texto(l).equals("[1, 2, 3, 5]") && enlacesBien(l));
         verificar("eliminarEn(-1) lanza excepcion", lanzaEliminar(l, -1));
         verificar("eliminarEn(tamanio) lanza excepcion", lanzaEliminar(l, 4));
         verificar("tamanio() sigue en 4 tras errores", l.tamanio() == 4);
@@ -239,10 +253,10 @@ public class PruebaEstructuras {
             l.eliminarEn(l.tamanio() - 1);
         }
         verificar("vaciar eliminando el ultimo: vacia y enlaces correctos",
-                l.estaVacia() && l.enlacesCorrectos());
+                l.estaVacia() && enlacesBien(l));
         l.insertarAlFinal(8);
         verificar("se puede volver a usar tras vaciar -> [8]",
-                texto(l).equals("[8]") && l.enlacesCorrectos());
+                texto(l).equals("[8]") && enlacesBien(l));
 
         // Simulación de "deshacer eliminar mes": eliminar y reinsertar en su lugar
         ListaDoble<String> meses = new ListaDoble<String>();
@@ -256,7 +270,7 @@ public class PruebaEstructuras {
         String quitado = meses.eliminarEn(pos);
         meses.insertarEn(pos, quitado);
         verificar("eliminar Febrero y reinsertarlo en su posicion original",
-                meses.obtener(1) == feb && meses.tamanio() == 3 && meses.enlacesCorrectos());
+                meses.obtener(1) == feb && meses.tamanio() == 3 && enlacesBien(meses));
         verificar("indiceDe compara por referencia (otro 'Marzo' -> -1)",
                 meses.indiceDe(new String("Marzo")) == -1 && meses.indiceDe(mar) == 2);
     }
