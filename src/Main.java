@@ -33,6 +33,29 @@ public class Main {
     // Toda la lógica del negocio
     private static Sistema sistema = new Sistema();
 
+    // Palabra que, escrita en cualquier campo de un formulario, lo cancela
+    private static final String PALABRA_CANCELAR = "cancelar";
+
+    // true mientras se llena el formulario de registrar o modificar trabajo.
+    // Solo en ese momento la palabra "cancelar" tiene efecto.
+    private static boolean enFormulario = false;
+
+    /**
+     * Excepción propia para salir del formulario en cualquier campo.
+     * Cómo funciona:
+     * 1. preguntar() la lanza si el usuario escribe "cancelar" estando
+     *    dentro de un formulario.
+     * 2. Java abandona en ese instante todos los métodos de lectura que
+     *    estaban en curso (no hay que revisar campo por campo).
+     * 3. La opción que abrió el formulario la atrapa con catch, avisa y
+     *    vuelve al menú. Como Sistema todavía no recibió nada, no se guarda
+     *    ningún dato ni se apila ninguna acción.
+     */
+    private static class FormularioCancelado extends RuntimeException {
+        // Número de versión que Java pide a las clases de excepción
+        private static final long serialVersionUID = 1L;
+    }
+
     // =====================================================================
     // PROGRAMA PRINCIPAL
     // =====================================================================
@@ -152,7 +175,23 @@ public class Main {
         }
         System.out.println();
         System.out.println("  Datos del trabajo para " + mes.getNombre() + ":");
-        Trabajo nuevo = leerDatosTrabajo();
+        System.out.println("  (Escriba '" + PALABRA_CANCELAR + "' en cualquier campo para salir sin guardar.)");
+
+        // Se leen todos los datos; si en algún campo escribe "cancelar",
+        // se salta al catch y no se registra nada.
+        Trabajo nuevo;
+        enFormulario = true;
+        try {
+            nuevo = leerDatosTrabajo();
+        } catch (FormularioCancelado e) {
+            System.out.println();
+            System.out.println("  Registro cancelado. No se guardó nada.");
+            return;
+        } finally {
+            // finally se ejecuta siempre (haya cancelado o no)
+            enFormulario = false;
+        }
+
         if (sistema.registrarTrabajo(mes, nuevo)) {
             System.out.println();
             System.out.println("  Trabajo registrado con id #" + nuevo.getId() + " en " + mes.getNombre() + ".");
@@ -214,24 +253,21 @@ public class Main {
         System.out.println();
         System.out.println("  Escriba el nuevo valor o presione Enter para dejarlo igual.");
         System.out.println("  En los campos opcionales, escriba - para dejarlos vacíos.");
+        System.out.println("  (Escriba '" + PALABRA_CANCELAR + "' en cualquier campo para salir sin guardar.)");
 
-        // Se arma "datos" a partir de una copia del actual: lo que el usuario
-        // deja en blanco conserva el valor que ya tenía.
-        Trabajo datos = actual.copiar();
-        datos.setNombre(editarTexto("Nombre", actual.getNombre()));
-        datos.setCorreo(editarCorreo("Correo", actual.getCorreo()));
-        datos.setCelular(editarCelular("Celular", actual.getCelular()));
-        datos.setDireccion(editarTexto("Dirección", actual.getDireccion()));
-        datos.setCiudad(editarTexto("Ciudad", actual.getCiudad()));
-        datos.setTamanioCuadro(editarTexto("Tamaño del cuadro", actual.getTamanioCuadro()));
-        datos.setImagen(editarTexto("Imagen", actual.getImagen()));
-        datos.setFechaEntrega(editarFecha("Fecha de entrega", actual.getFechaEntrega()));
-        datos.setTotalPagar(editarDouble("Total a pagar", actual.getTotalPagar(), 1));
-        datos.setCostoMateriales(editarDouble("Costo de materiales", actual.getCostoMateriales(), 0));
-        datos.setTransportadora(editarOpcional("Transportadora", actual.getTransportadora()));
-        datos.setCostoEnvio(editarDouble("Costo de envío", actual.getCostoEnvio(), 0));
-        datos.setFechaPago(editarFechaPago(actual.getFechaPago()));
-        datos.setGuia(editarOpcional("Guía", actual.getGuia()));
+        // Se leen los cambios; si en algún campo escribe "cancelar", se salta
+        // al catch y el trabajo queda como estaba.
+        Trabajo datos;
+        enFormulario = true;
+        try {
+            datos = leerCambios(actual);
+        } catch (FormularioCancelado e) {
+            System.out.println();
+            System.out.println("  Modificación cancelada. El trabajo no cambió.");
+            return;
+        } finally {
+            enFormulario = false;
+        }
 
         // Si no cambió nada, no se guarda (así no queda una acción inútil en el historial)
         if (datos.toString().equals(actual.toString())) {
@@ -447,6 +483,31 @@ public class Main {
     }
 
     /**
+     * Pide cada campo mostrando su valor actual y devuelve un Trabajo NUEVO
+     * con el resultado (el original no se toca aquí; lo cambia Sistema).
+     * Se parte de una copia del actual: lo que el usuario deja en blanco
+     * conserva el valor que ya tenía.
+     */
+    private static Trabajo leerCambios(Trabajo actual) {
+        Trabajo datos = actual.copiar();
+        datos.setNombre(editarTexto("Nombre", actual.getNombre()));
+        datos.setCorreo(editarCorreo("Correo", actual.getCorreo()));
+        datos.setCelular(editarCelular("Celular", actual.getCelular()));
+        datos.setDireccion(editarTexto("Dirección", actual.getDireccion()));
+        datos.setCiudad(editarTexto("Ciudad", actual.getCiudad()));
+        datos.setTamanioCuadro(editarTexto("Tamaño del cuadro", actual.getTamanioCuadro()));
+        datos.setImagen(editarTexto("Imagen", actual.getImagen()));
+        datos.setFechaEntrega(editarFecha("Fecha de entrega", actual.getFechaEntrega()));
+        datos.setTotalPagar(editarDouble("Total a pagar", actual.getTotalPagar(), 1));
+        datos.setCostoMateriales(editarDouble("Costo de materiales", actual.getCostoMateriales(), 0));
+        datos.setTransportadora(editarOpcional("Transportadora", actual.getTransportadora()));
+        datos.setCostoEnvio(editarDouble("Costo de envío", actual.getCostoEnvio(), 0));
+        datos.setFechaPago(editarFechaPago(actual.getFechaPago()));
+        datos.setGuia(editarOpcional("Guía", actual.getGuia()));
+        return datos;
+    }
+
+    /**
      * Pide un nombre y busca en todos los meses.
      * Devuelve la cola de coincidencias, o null si no hay meses o no se
      * encontró nada (en ese caso ya avisó al usuario).
@@ -577,10 +638,18 @@ public class Main {
         return teclado.nextLine();
     }
 
-    // Muestra la pregunta y devuelve lo que se escribió (sin validar)
+    /**
+     * Muestra la pregunta y devuelve lo que se escribió (sin validar).
+     * Si se está llenando un formulario y el usuario escribe "cancelar"
+     * (sin importar mayúsculas ni espacios), lanza FormularioCancelado.
+     */
     private static String preguntar(String pregunta) {
         System.out.print("  " + pregunta + ": ");
-        return leerLinea();
+        String texto = leerLinea();
+        if (enFormulario && texto.trim().equalsIgnoreCase(PALABRA_CANCELAR)) {
+            throw new FormularioCancelado();
+        }
+        return texto;
     }
 
     // Muestra un mensaje de error con un formato fijo
