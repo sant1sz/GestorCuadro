@@ -23,6 +23,7 @@ public class PruebaSistema {
         probarDeshacerCadaTipo();
         probarCadenaDeshacer();
         probarOperacionesSobreMesEliminado();
+        probarBusquedaSinTildes();
 
         System.out.println();
         System.out.println("===== RESUMEN =====");
@@ -457,5 +458,43 @@ public class PruebaSistema {
         verificar("nada de eso cambio el sistema", foto(s).equals(antes));
         verificar("el proximo deshacer es el de 'eliminar mes' (no se apilo nada mas)",
                 "Se deshizo: eliminar mes Enero 2027".equals(s.deshacer()));
+    }
+
+    // ------------------------------------------------------------------
+    private static void probarBusquedaSinTildes() {
+        System.out.println();
+        System.out.println("===== BUSQUEDA SIN TILDES =====");
+        Sistema s = new Sistema();
+        s.agregarMes("Enero 2027");
+        Mes ene = s.obtenerMes(0);
+        s.registrarTrabajo(ene, crear("Juan Pérez", 1000, 0, 0));      // id 1
+        s.registrarTrabajo(ene, crear("María Gómez", 1000, 0, 0));     // id 2
+        s.registrarTrabajo(ene, crear("Raúl Güiza", 1000, 0, 0));      // id 3
+        s.registrarTrabajo(ene, crear("Ángela Ríos", 1000, 0, 0));     // id 4
+        s.registrarTrabajo(ene, crear("Ana Peña", 1000, 0, 0));        // id 5
+        s.registrarTrabajo(ene, crear("Ana Pena", 1000, 0, 0));        // id 6
+
+        verificar("'perez' encuentra 'Juan Perez' con tilde",
+                textoCola(s.buscarTrabajosPorNombre("perez")).equals("Enero 2027#1@0"));
+        verificar("'PEREZ' (mayusculas) tambien",
+                textoCola(s.buscarTrabajosPorNombre("PEREZ")).equals("Enero 2027#1@0"));
+        verificar("'Pérez' (con tilde) tambien",
+                textoCola(s.buscarTrabajosPorNombre("Pérez")).equals("Enero 2027#1@0"));
+        verificar("'PÉREZ' (mayuscula con tilde) tambien",
+                textoCola(s.buscarTrabajosPorNombre("PÉREZ")).equals("Enero 2027#1@0"));
+        verificar("'  maria gomez ' encuentra a Maria (dos tildes)",
+                textoCola(s.buscarTrabajosPorNombre("  maria gomez ")).equals("Enero 2027#2@1"));
+        verificar("'guiza' encuentra 'Guiza' con dieresis",
+                textoCola(s.buscarTrabajosPorNombre("guiza")).equals("Enero 2027#3@2"));
+        verificar("'raul' encuentra 'Raul' con tilde en la u",
+                textoCola(s.buscarTrabajosPorNombre("raul")).equals("Enero 2027#3@2"));
+        verificar("'angela rios' encuentra 'Angela Rios' (A mayuscula con tilde)",
+                textoCola(s.buscarTrabajosPorNombre("angela rios")).equals("Enero 2027#4@3"));
+        verificar("la ñ no se cambia: 'peña' encuentra solo a Ana Peña",
+                textoCola(s.buscarTrabajosPorNombre("peña")).equals("Enero 2027#5@4"));
+        verificar("la ñ no se cambia: 'pena' encuentra solo a Ana Pena",
+                textoCola(s.buscarTrabajosPorNombre("pena")).equals("Enero 2027#6@5"));
+        verificar("el nombre guardado conserva sus tildes",
+                s.buscarTrabajosPorNombre("perez").desencolar().getTrabajo().getNombre().equals("Juan Pérez"));
     }
 }

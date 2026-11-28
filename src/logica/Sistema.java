@@ -159,13 +159,15 @@ public class Sistema {
 
     /**
      * Busca en TODOS los meses los trabajos cuyo nombre contenga el texto.
-     * Compara sin importar mayúsculas y sin los espacios del inicio/fin,
-     * así "juan" encuentra "Juan Perez".
+     * Compara sin importar mayúsculas, tildes ni los espacios del
+     * inicio/fin, así "juan perez" encuentra "Juan Pérez".
      * Pasos:
      * 1. Si el texto está vacío, se devuelve una cola vacía.
-     * 2. Se recorren los meses en orden (lista doble, hacia adelante) y,
-     *    dentro de cada mes, sus trabajos en orden (lista simple).
-     * 3. Cada trabajo que coincide se encola como Coincidencia
+     * 2. El texto buscado se normaliza (ver normalizar).
+     * 3. Se recorren los meses en orden (lista doble, hacia adelante) y,
+     *    dentro de cada mes, sus trabajos en orden (lista simple). El nombre
+     *    de cada trabajo también se normaliza antes de comparar.
+     * 4. Cada trabajo que coincide se encola como Coincidencia
      *    (mes, trabajo, posición). Como es una cola, Main los saca en el
      *    mismo orden en que se encontraron.
      */
@@ -174,18 +176,39 @@ public class Sistema {
         if (!Trabajo.esTextoValido(nombre)) {
             return resultados;
         }
-        String buscado = nombre.trim().toLowerCase();
+        String buscado = normalizar(nombre);
         for (int i = 0; i < meses.tamanio(); i++) {
             Mes mes = meses.obtener(i);
             ListaSimple<Trabajo> trabajos = mes.getTrabajos();
             for (int j = 0; j < trabajos.tamanio(); j++) {
                 Trabajo t = trabajos.obtener(j);
-                if (t.getNombre().toLowerCase().contains(buscado)) {
+                if (normalizar(t.getNombre()).contains(buscado)) {
                     resultados.encolar(new Coincidencia(mes, t, j));
                 }
             }
         }
         return resultados;
+    }
+
+    /**
+     * Deja un texto listo para comparar en la búsqueda:
+     * 1. Quita los espacios del inicio y del final (trim).
+     * 2. Lo pasa a minúsculas (toLowerCase), así "PÉREZ" queda "pérez".
+     * 3. Cambia cada vocal con tilde o diéresis por la vocal sola
+     *    (replace cambia TODAS las apariciones de un carácter por otro).
+     *    Como ya está en minúsculas, basta con reemplazar las minúsculas.
+     * La ñ NO se cambia: "Peña" y "Pena" son nombres distintos.
+     * Ejemplo: "  Juan PÉREZ " -> "juan perez".
+     */
+    private String normalizar(String texto) {
+        String resultado = texto.trim().toLowerCase();
+        resultado = resultado.replace('á', 'a');
+        resultado = resultado.replace('é', 'e');
+        resultado = resultado.replace('í', 'i');
+        resultado = resultado.replace('ó', 'o');
+        resultado = resultado.replace('ú', 'u');
+        resultado = resultado.replace('ü', 'u');
+        return resultado;
     }
 
     /**
