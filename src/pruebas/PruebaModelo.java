@@ -1,3 +1,5 @@
+package pruebas;
+
 import java.time.LocalDate;
 
 import modelo.Accion;
@@ -7,8 +9,8 @@ import modelo.TipoAccion;
 import modelo.Trabajo;
 
 /**
- * Clase TEMPORAL de pruebas de la fase 2 (modelo).
- * Imprime PASA o FALLA por cada prueba. Se borra al terminar el proyecto.
+ * Pruebas automáticas del modelo (Trabajo, Mes, Accion, Coincidencia).
+ * Imprime PASA o FALLA por cada prueba y un resumen al final.
  */
 public class PruebaModelo {
 
@@ -93,37 +95,58 @@ public class PruebaModelo {
         t.setId(5);
         verificar("setId(5)", t.getId() == 5);
 
-        verificar("constructor con correo invalido lanza excepcion", lanza(new Runnable() {
-            public void run() {
-                new Trabajo("Ana", "sin-arroba", "3001234567", "dir", "ciudad", "40x60",
-                        "img.jpg", LocalDate.of(2027, 1, 1), 1000, 0);
-            }
-        }));
-        verificar("setTotalPagar(0) lanza excepcion", lanza(new Runnable() {
-            public void run() {
-                crear("Ana", 1000, 0, 0).setTotalPagar(0);
-            }
-        }));
-        verificar("setCostoMateriales(-1) lanza excepcion", lanza(new Runnable() {
-            public void run() {
-                crear("Ana", 1000, 0, 0).setCostoMateriales(-1);
-            }
-        }));
-        verificar("setCostoEnvio(-1) lanza excepcion", lanza(new Runnable() {
-            public void run() {
-                crear("Ana", 1000, 0, 0).setCostoEnvio(-1);
-            }
-        }));
-        verificar("setFechaEntrega(null) lanza excepcion", lanza(new Runnable() {
-            public void run() {
-                crear("Ana", 1000, 0, 0).setFechaEntrega(null);
-            }
-        }));
-        verificar("setId(0) lanza excepcion", lanza(new Runnable() {
-            public void run() {
-                crear("Ana", 1000, 0, 0).setId(0);
-            }
-        }));
+        // Para probar que algo lanza excepción: se intenta dentro de un try;
+        // si llega al catch, "lanzo" queda en true y la prueba pasa.
+        boolean lanzo;
+
+        lanzo = false;
+        try {
+            new Trabajo("Ana", "sin-arroba", "3001234567", "dir", "ciudad", "40x60",
+                    "img.jpg", LocalDate.of(2027, 1, 1), 1000, 0);
+        } catch (IllegalArgumentException ex) {
+            lanzo = true;
+        }
+        verificar("constructor con correo invalido lanza excepcion", lanzo);
+
+        lanzo = false;
+        try {
+            crear("Ana", 1000, 0, 0).setTotalPagar(0);
+        } catch (IllegalArgumentException ex) {
+            lanzo = true;
+        }
+        verificar("setTotalPagar(0) lanza excepcion", lanzo);
+
+        lanzo = false;
+        try {
+            crear("Ana", 1000, 0, 0).setCostoMateriales(-1);
+        } catch (IllegalArgumentException ex) {
+            lanzo = true;
+        }
+        verificar("setCostoMateriales(-1) lanza excepcion", lanzo);
+
+        lanzo = false;
+        try {
+            crear("Ana", 1000, 0, 0).setCostoEnvio(-1);
+        } catch (IllegalArgumentException ex) {
+            lanzo = true;
+        }
+        verificar("setCostoEnvio(-1) lanza excepcion", lanzo);
+
+        lanzo = false;
+        try {
+            crear("Ana", 1000, 0, 0).setFechaEntrega(null);
+        } catch (IllegalArgumentException ex) {
+            lanzo = true;
+        }
+        verificar("setFechaEntrega(null) lanza excepcion", lanzo);
+
+        lanzo = false;
+        try {
+            crear("Ana", 1000, 0, 0).setId(0);
+        } catch (IllegalArgumentException ex) {
+            lanzo = true;
+        }
+        verificar("setId(0) lanza excepcion", lanzo);
 
         System.out.println();
         System.out.println("  toString de ejemplo:");
@@ -272,11 +295,13 @@ public class PruebaModelo {
         verificar("  se muestra como -$20.000",
                 Trabajo.formatearDinero(perdida.calcularGanancia()).equals("-$20.000"));
 
-        verificar("Mes con nombre vacio lanza excepcion", lanza(new Runnable() {
-            public void run() {
-                new Mes("   ");
-            }
-        }));
+        boolean lanzo = false;
+        try {
+            new Mes("   ");
+        } catch (IllegalArgumentException ex) {
+            lanzo = true;
+        }
+        verificar("Mes con nombre vacio lanza excepcion", lanzo);
     }
 
     // ------------------------------------------------------------------
@@ -331,17 +356,5 @@ public class PruebaModelo {
                 c.getMes() == m && c.getTrabajo() == t && c.getPosicion() == 4);
         verificar("toString = 'Marzo 2027 | #3 | Juan Perez'",
                 c.toString().equals("Marzo 2027 | #3 | Juan Perez"));
-    }
-
-    // ------------------------------------------------------------------
-    // Devuelve true si el código lanza IllegalArgumentException
-    // (Runnable es una interfaz de java.lang; solo se usa en esta prueba)
-    private static boolean lanza(Runnable codigo) {
-        try {
-            codigo.run();
-            return false;
-        } catch (IllegalArgumentException ex) {
-            return true;
-        }
     }
 }

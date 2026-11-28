@@ -1,3 +1,5 @@
+package pruebas;
+
 import java.time.LocalDate;
 
 import estructuras.Cola;
@@ -7,8 +9,8 @@ import modelo.Mes;
 import modelo.Trabajo;
 
 /**
- * Clase TEMPORAL de pruebas de la fase 3 (Sistema).
- * Imprime PASA o FALLA por cada prueba. Se borra al terminar el proyecto.
+ * Pruebas automáticas de Sistema (CRUD, búsqueda y deshacer).
+ * Imprime PASA o FALLA por cada prueba y un resumen al final.
  */
 public class PruebaSistema {
 

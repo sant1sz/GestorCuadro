@@ -1,12 +1,13 @@
+package pruebas;
+
 import estructuras.Cola;
 import estructuras.ListaDoble;
 import estructuras.ListaSimple;
 import estructuras.Pila;
 
 /**
- * Clase TEMPORAL de pruebas de la fase 1 (estructuras).
+ * Pruebas automáticas de las estructuras (Nodo, ListaSimple, ListaDoble, Pila, Cola).
  * Prueba cada método, incluyendo casos borde, e imprime PASA o FALLA.
- * Se borra cuando el proyecto esté terminado.
  */
 public class PruebaEstructuras {
 
