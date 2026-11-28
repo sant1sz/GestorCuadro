@@ -929,6 +929,9 @@ public class Main {
 
         ejemplo(marzo, "Ana Torres", "ana.torres@gmail.com", "3014443322", "Calle 50 # 20-11", "Medellín",
                 "20x30", "flores.jpg", "05/03/2027", 90000, 25000, "", 0, null, "");
+
+        // Los datos de ejemplo son el punto de partida: no se pueden deshacer
+        sistema.limpiarHistorial();
     }
 
     /**

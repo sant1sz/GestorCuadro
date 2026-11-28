@@ -359,4 +359,17 @@ public class Sistema {
     public boolean hayAccionesParaDeshacer() {
         return !historial.estaVacia();
     }
+
+    /**
+     * Vacía el historial: después de esto no hay nada que deshacer.
+     * Se usa justo después de cargar los datos de ejemplo, para que
+     * "Deshacer" no los borre (se toman como el punto de partida).
+     * Se desapila una acción tras otra hasta que la pila queda vacía.
+     * Los datos (meses y trabajos) NO cambian, solo se olvida el historial.
+     */
+    public void limpiarHistorial() {
+        while (!historial.estaVacia()) {
+            historial.desapilar();
+        }
+    }
 }

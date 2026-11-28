@@ -24,6 +24,7 @@ public class PruebaSistema {
         probarCadenaDeshacer();
         probarOperacionesSobreMesEliminado();
         probarBusquedaSinTildes();
+        probarLimpiarHistorial();
 
         System.out.println();
         System.out.println("===== RESUMEN =====");
@@ -496,5 +497,36 @@ public class PruebaSistema {
                 textoCola(s.buscarTrabajosPorNombre("pena")).equals("Enero 2027#6@5"));
         verificar("el nombre guardado conserva sus tildes",
                 s.buscarTrabajosPorNombre("perez").desencolar().getTrabajo().getNombre().equals("Juan Pérez"));
+    }
+
+    // ------------------------------------------------------------------
+    private static void probarLimpiarHistorial() {
+        System.out.println();
+        System.out.println("===== LIMPIAR HISTORIAL =====");
+        Sistema s = new Sistema();
+        s.limpiarHistorial();
+        verificar("limpiar con la pila vacia no falla", !s.hayAccionesParaDeshacer());
+
+        s.agregarMes("Enero 2027");
+        Mes ene = s.obtenerMes(0);
+        s.registrarTrabajo(ene, crear("Juan", 100000, 20000, 0));
+        s.registrarTrabajo(ene, crear("Ana", 200000, 30000, 5000));
+        s.agregarGastoPublicidad(ene, 40000);
+        String antes = foto(s);
+
+        s.limpiarHistorial();
+        verificar("tras limpiar no hay acciones para deshacer", !s.hayAccionesParaDeshacer());
+        verificar("deshacer devuelve null", s.deshacer() == null);
+        verificar("los datos no cambiaron (meses, trabajos, publicidad)", foto(s).equals(antes));
+
+        // Lo que se haga después sí se puede deshacer, pero solo eso
+        s.registrarTrabajo(ene, crear("Luis", 50000, 0, 0));
+        verificar("una accion nueva si se apila", s.hayAccionesParaDeshacer());
+        verificar("deshacerla devuelve el estado de despues de limpiar",
+                s.deshacer() != null && foto(s).equals(antes));
+        verificar("y ya no queda nada mas por deshacer", s.deshacer() == null);
+        verificar("el siguiente id sigue contando (no se reinicia)",
+                s.registrarTrabajo(ene, crear("Sofia", 1000, 0, 0))
+                        && ene.getTrabajos().obtener(2).getId() == 4);
     }
 }
