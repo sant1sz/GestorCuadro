@@ -1,0 +1,9 @@
+# Compilados de Java
+out/
+bin/
+*.class
+
+# IDEs
+.idea/
+.vscode/
+*.iml
