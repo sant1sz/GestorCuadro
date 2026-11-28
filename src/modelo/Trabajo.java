@@ -239,20 +239,20 @@ public final class Trabajo {
             pago = "No pagado";
         }
         return "Trabajo #" + id + "\n"
-                + "  Nombre:           " + nombre + "\n"
-                + "  Correo:           " + correo + "\n"
-                + "  Celular:          " + celular + "\n"
-                + "  Direccion:        " + direccion + "\n"
-                + "  Ciudad:           " + ciudad + "\n"
-                + "  Tamanio cuadro:   " + tamanioCuadro + "\n"
-                + "  Imagen:           " + imagen + "\n"
-                + "  Fecha de entrega: " + formatearFecha(fechaEntrega) + "\n"
-                + "  Total a pagar:    " + formatearDinero(totalPagar) + "\n"
-                + "  Costo materiales: " + formatearDinero(costoMateriales) + "\n"
-                + "  Transportadora:   " + textoOpcional(transportadora) + "\n"
-                + "  Costo de envio:   " + formatearDinero(costoEnvio) + "\n"
-                + "  Fecha de pago:    " + pago + "\n"
-                + "  Guia:             " + textoOpcional(guia);
+                + "  Nombre:              " + nombre + "\n"
+                + "  Correo:              " + correo + "\n"
+                + "  Celular:             " + celular + "\n"
+                + "  Dirección:           " + direccion + "\n"
+                + "  Ciudad:              " + ciudad + "\n"
+                + "  Tamaño del cuadro:   " + tamanioCuadro + "\n"
+                + "  Imagen:              " + imagen + "\n"
+                + "  Fecha de entrega:    " + formatearFecha(fechaEntrega) + "\n"
+                + "  Total a pagar:       " + formatearDinero(totalPagar) + "\n"
+                + "  Costo de materiales: " + formatearDinero(costoMateriales) + "\n"
+                + "  Transportadora:      " + textoOpcional(transportadora) + "\n"
+                + "  Costo de envío:      " + formatearDinero(costoEnvio) + "\n"
+                + "  Fecha de pago:       " + pago + "\n"
+                + "  Guía:                " + textoOpcional(guia);
     }
 
     // =====================================================================
